@@ -1,0 +1,11 @@
+
+
+# Server
+Server/.env
+Server/node_modules/
+Server/dist/
+
+# Client
+Client/node_modules/
+Client/dist/
+
