@@ -1,9 +1,10 @@
 import { ShareIcon } from "../icons/ShareIcon";
+import { CrossIcon } from "../icons/CrossIcon";
 
 interface CardProps{
   title : string;
   link : string;
-  type : "twitter" | "youtube";
+  type : "twitter" | "youtube" | "facebook" | "instagram" | "linkedIn";
 }
 
 export function Card({title, link, type} : CardProps) {
@@ -14,24 +15,24 @@ export function Card({title, link, type} : CardProps) {
       >
         <div className="flex justify-between">
           <div className="flex items-center text-md">
-            <div className="text-gray-500">
+            {/* <div className="text-gray-500">
               <ShareIcon size={"md"} />
-            </div>
+            </div> */}
             <div className="text-gray-500">
                {title} 
             </div>
           </div>
-          <div className="flex items-center">
+          <div className="flex items-center justify-between gap-2">
             <div className="text-gray-500">
               <a href="{link}"><ShareIcon size="md" /></a>
             </div>
             <div className="text-gray-500">
-              <ShareIcon size="md" />
+              <CrossIcon size="lg" />
             </div>
           </div>
         </div>
         <div className = 'pt-4'>
-          {type ==="youtube" && <iframe
+          {type == "youtube" && <iframe
             className = 'w-full'
             src= {link.replace("youtu.be", "www.youtube.com/embed")}   // watch is used to play and embed is used to show the thumbnail types
             title="YouTube video player"
@@ -40,7 +41,7 @@ export function Card({title, link, type} : CardProps) {
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
             ></iframe>}
-            
+
         </div>
       </div>
     </div>

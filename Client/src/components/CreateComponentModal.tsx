@@ -9,8 +9,11 @@ import { BACKEND_URL } from '../config'
 
  // 👇 ye to isne padhaya hi nhi tha
 enum ContentType{
-    Youtube = "youtube",
-    Twitter = "twitter"
+    Youtube = "Youtube",
+    Twitter = "twitter",
+    Facebook = "facebook",
+    LinkedIn = "LinkedIn",
+    Instagram = "Instagram"
 }
 
 // controlled component
@@ -64,6 +67,9 @@ export function CreateContentModal({open, onClose}){
                             <div className = "flex justify-center gap-1 p-2">
                                 <Button size = "sm" text = "Youtube" variant = {type === ContentType.Youtube ? "primary":"secondary"} onClick ={() =>{ setType(ContentType.Youtube)}} />
                                 <Button size = "sm" text = "Twitter" variant = {type === ContentType.Twitter ? "primary":"secondary"} onClick ={() =>{ setType(ContentType.Twitter)}} />
+                                <Button size = "sm" text = "Facebook" variant = {type === ContentType.Facebook ? "primary":"secondary"} onClick ={() =>{ setType(ContentType.Facebook)}} />
+                                <Button size = "sm" text = "Instagram" variant = {type === ContentType.Instagram ? "primary":"secondary"} onClick ={() =>{ setType(ContentType.Instagram)}} />
+                                <Button size = "sm" text = "LinkedIn" variant = {type === ContentType.LinkedIn ? "primary":"secondary"} onClick ={() =>{ setType(ContentType.LinkedIn)}} />
                             </div>
                         </div>
                         <div className = "flex justify-center">
