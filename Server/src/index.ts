@@ -1,220 +1,198 @@
 import express from "express";
-import { configDotenv } from "dotenv"; 
-const app = express();
-import {connectDB, contentModel, userModel, LinkModel} from './db.js'
-import jwt from "jsonwebtoken"
+import { configDotenv } from "dotenv";
+import cors from "cors";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
+import { connectDB, contentModel, userModel, LinkModel } from "./db.js";
 import { userMiddleware } from "./middleware.js";
+import { random } from "./utils.js";
 
 configDotenv();
 
-// imported JWT_SECRET coz we are already imported middleware and if i export jwt secret and 
-// middleware imports it then it will create a circular dependency which is bad , so we store 
-// that to a new config file
-import { random } from "./utils.js";
-import cors from "cors";
-
+const app = express();
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(cors());
 
-app.post("/api/v1/signup", async(req,res) =>{
-    //zod validation and hashed password
-    const username = req.body.username;
+// Sign up
+app.post("/api/v1/signup", async (req, res) => {
+    const email = req.body.email;
     const password = req.body.password;
 
-    try{
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+
         await userModel.create({
-            username: username,
-            password: password
-        })
-        
-        res.json({
-            msg : "you are signed up"
-        })
-    }catch(e){
-        res.status(411).json({
-            msg : "take another username"
-        })
-    }
-})
-app.post("/api/v1/signin",async (req,res) =>{
+            email: email,
+            password: hashedPassword
+        });
 
-    const username = req.body.username;
+        res.json({
+            msg: "you are signed up"
+        });
+    } catch (e) {
+        res.status(409).json({
+            msg: "User already exists"
+        });
+    }
+});
+
+// Sign in
+app.post("/api/v1/signin", async (req, res) => {
+    const email = req.body.email;
     const password = req.body.password;
 
-    const existingUser  = await userModel.findOne({
-        username: username,
-        password: password
-    })
+    const existingUser = await userModel.findOne({ email });
 
+    if (existingUser) {
+        const passwordMatch = await bcrypt.compare(password, existingUser.password);
 
-    if(existingUser){
+        if (!passwordMatch) {
+            return res.status(403).json({
+                msg: "incorrect credentials"
+            });
+        }
+
         const jwt_sec = process.env.JWT_SECRET;
-
-        if(!jwt_sec){
-            throw new Error("JWT environment variable is not set !!")
+        if (!jwt_sec) {
+            return res.status(500).json({ msg: "JWT_SECRET not set" });
         }
 
         const token = jwt.sign({
-            id : existingUser._id   //this existing user is in mongodb and having it's own ._id which is unique
-            // that will get encoded into one single attribute 
+            id: existingUser._id
         }, jwt_sec);
-        
+
         res.json({
-            token : token
-        })
-    }else{
+            token: token
+        });
+    } else {
         res.status(403).json({
-            msg : "incorrect credentials"
-        })
+            msg: "incorrect credentials"
+        });
     }
-})
-app.post("/api/v1/content",userMiddleware, async (req,res) =>{
-    const link = req.body.link
-    const title = req.body.title
-    const type = req.body.type
+});
+
+// Add content
+app.post("/api/v1/content", userMiddleware, async (req, res) => {
+    const link = req.body.link;
+    const title = req.body.title;
+    const type = req.body.type;
 
     await contentModel.create({
         link,
         title,
         type,
-        //@ts-ignore      coz i know what i am doing
-        userId : req.userId,
-        tags : []
-    })
-    return res.json({
-        msg : "content added"
-    })
-})
-app.get("/api/v1/content",userMiddleware,async (req,res) =>{
-    //@ts-ignore
+        userId: req.userId,
+        tags: []
+    });
+
+    res.json({
+        msg: "content added"
+    });
+});
+
+// Get content
+app.get("/api/v1/content", userMiddleware, async (req, res) => {
     const userId = req.userId;
     const content = await contentModel.find({
-        userId : userId
-    }).populate("userId","username")  // if i want to show that who added this content and
-    // making sure to show only the username 
+        userId: userId
+    }).populate("userId", "email");
+
     res.json({
         content
-    })
+    });
+});
 
-})
+// Delete content
+app.delete("/api/v1/content{/:contentId}", userMiddleware, async (req, res) => {
+    const contentId = req.params.contentId || req.body.contentId;
 
-// unexpected 👇 this delete endpoint
-app.delete("/api/v1/content",async (req,res) =>{
-    const contentId = req.body.contentId
-    
-    await contentModel.deleteMany({
-        contentId,
-        //@ts-ignore
-        userId : req.userId
-    })
+    await contentModel.deleteOne({
+        _id: contentId,
+        userId: req.userId
+    });
 
     res.json({
-        msg : "Deleted"
-    })
-})
-app.post("/api/v1/brain/share",userMiddleware,async (req,res) =>{
+        msg: "Deleted"
+    });
+});
+
+// Share brain
+app.post("/api/v1/brain/share", userMiddleware, async (req, res) => {
     const share = req.body.share;
-    if(share){
 
-        // checking if hash already exist or not if exist then return the same else create a new one
+    if (share) {
         const existingLink = await LinkModel.findOne({
-            //@ts-ignore
-            userId : req.userId
-        })
-        if(existingLink){
-            res.json({
-                hash:existingLink.hash
-            })
-            return;
+            userId: req.userId
+        });
+
+        if (existingLink) {
+            return res.json({
+                hash: existingLink.hash
+            });
         }
-    
-        // here it will create a fresh new hash or link
-        const hash = random(10)
+
+        const hash = random(10);
         await LinkModel.create({
-            //@ts-ignore
-            userId : req.userId,
-            hash : hash
-        }) 
+            userId: req.userId,
+            hash: hash
+        });
 
-        res.json({
-            message : "/share/" + hash
-        })
-        
-    }else{
+        return res.json({
+            hash: hash
+        });
+    } else {
         await LinkModel.deleteOne({
-            //@ts-ignore
-            userId : req.userId
-        })
-        res.json({
-            message : "Removed link"
-        })
-    }
+            userId: req.userId
+        });
 
-    res.json({
-        message : "updated sharable link"
-    })
-})
-app.get("/api/v1/brain/:shareLink",async (req,res) =>{
+        return res.json({
+            message: "Removed link"
+        });
+    }
+});
+
+// Get shared brain
+app.get("/api/v1/brain/:shareLink", async (req, res) => {
     const hash = req.params.shareLink;
 
     const link = await LinkModel.findOne({
-        hash : hash
-    })
+        hash: hash
+    });
 
-
-
-
-    // ye !link and !user alag se specify or early return isliye krna pd rha h 
-    // coz TS always assume what if they are null but actally that's not an issue 
-    // so we just do that 
-
-    if(!link){
-        res.status(411).json({
-            message : "Sorry incorrect input"
-        })
-        return;  //called early returning cuz the link probably can be null
+    if (!link) {
+        return res.status(404).json({
+            message: "Share link not found"
+        });
     }
 
-    //userId
     const content = await contentModel.find({
-        //@ts-ignore
-        userId : link.userId
-    })
-
+        userId: link.userId
+    });
 
     const user = await userModel.findOne({
-        _id : link.userId
+        _id: link.userId
+    });
 
-    })
-
-
-
-
-
-
-
-    if(!user){
-        res.status(411).json({
-            message : "user not found, error should ideally not happen"
-        })
-        return;
+    if (!user) {
+        return res.status(404).json({
+            message: "user not found"
+        });
     }
 
     res.json({
-        username : user.username,
+        email: user.email,
         content: content
-    })
-})
-
-
-  
+    });
+});
 
 try {
-    await connectDB()
-    console.log("MongoDB connected !!")
-    app.listen(3000)
+    await connectDB();
+    console.log("MongoDB connected !!");
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
 } catch (error) {
-    console.error("MongoDB connection failed:", error)
-    throw error
+    console.error("MongoDB connection failed:", error);
 }

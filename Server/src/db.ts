@@ -1,41 +1,35 @@
-
-import mongoose from "mongoose"
-import {model, Schema} from "mongoose"
-import { configDotenv } from "dotenv"
-// 
+import mongoose, { model, Schema } from "mongoose";
+import { configDotenv } from "dotenv";
 configDotenv();
 
 export async function connectDB(): Promise<void> {
-    const uri = process.env.MONGO_URL
+    const uri = process.env.MONGO_URL;
     if (!uri) {
-        throw new Error("MONGODB_URI environment variable is not set")
+        throw new Error("MONGO_URL environment variable is not set");
     }
 
-    await mongoose.connect(uri)
+    await mongoose.connect(uri);
 }
 
 
 const userSchema = new Schema({
-    username : {type : String, required : true, unique : true},
-    password : {type : String, required : true}
-})
-
-const contentTypes = ['image', 'video', 'article', 'audio']
+    email: { type: String, required: true, unique: true, trim: true },
+    password: { type: String, required: true }
+});
 
 const contentSchema = new Schema({
-    link : {type : String, required : true},
-    // type : {type : String, enum: contentTypes, required : true},
-    title : {type : String, required : true},
-    type: {type:String},
-    tags : [{type : mongoose.Types.ObjectId, ref : 'Tag' }],
-    userId : {type : mongoose.Types.ObjectId, ref : 'user', required : true}
-})
+    link: { type: String, required: true, trim: true },
+    title: { type: String, required: true, trim: true },
+    type: { type: String, default: "youtube" },
+    tags: [{ type: String }],
+    userId: { type: mongoose.Types.ObjectId, ref: 'User', required: true }
+});
 
-const LinkSchema = new Schema({
-    hash : String,
-    userId: {type: mongoose.Types.ObjectId, ref: 'User',  required : true, unique : true},
-})
+const linkSchema = new Schema({
+    hash: { type: String, required: true, unique: true },
+    userId: { type: mongoose.Types.ObjectId, ref: 'User', required: true, unique: true }
+});
 
-export const userModel = model('user',userSchema)  
-export const contentModel = model('content',contentSchema)
-export const LinkModel = model("Links", LinkSchema)
+export const userModel = model('User', userSchema, 'users');
+export const contentModel = model('Content', contentSchema, 'contents');
+export const LinkModel = model('Links', linkSchema, 'links');
