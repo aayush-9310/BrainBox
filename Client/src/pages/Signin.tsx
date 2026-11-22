@@ -49,11 +49,11 @@ export function Signin() {
     }
 
     return (
-        <div className="min-h-screen w-screen bg-gray-100 flex justify-center items-center p-4">
-            <div className="bg-white rounded-2xl shadow-xl p-8 flex flex-col border border-gray-100 w-full max-w-sm">
+        <div className="flex min-h-screen w-full items-center justify-center bg-gray-100 p-4">
+            <div className="flex w-full max-w-sm flex-col rounded-2xl border border-gray-100 bg-white p-6 shadow-xl sm:p-8">
                 <div className="flex items-center justify-center gap-2 mb-6 text-2xl font-bold text-gray-800">
                     <LogoIcon />
-                    <span>Brainly</span>
+                    <span>BrainBox</span>
                 </div>
 
                 <h1 className="text-xl font-semibold text-gray-800 mb-1">Welcome back</h1>

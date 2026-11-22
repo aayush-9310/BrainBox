@@ -104,7 +104,7 @@ function Dashboard() {
                 }}
             />
 
-            <div className="p-6 ml-64 min-h-screen bg-gray-100">
+            <div className="ml-0 min-h-screen min-w-0 bg-gray-100 p-3 sm:p-4 lg:ml-64 lg:p-6">
                 <CreateContentModal
                     open={modalOpen}
                     onClose={() => {
@@ -114,16 +114,16 @@ function Dashboard() {
                 />
 
                 {/* Top bar with Search Bar and Actions */}
-                <div className="sticky top-0 z-30 flex justify-between items-center mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
+                <div className="sticky top-0 z-30 mb-4 flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-xs sm:mb-6 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
                     <input
                         type="text"
                         placeholder="Search notes..."
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                        className="px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 w-72 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white transition-all"
+                        className="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 text-sm transition-all focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-600 lg:w-72"
                     />
 
-                    <div className="flex gap-3 items-center">
+                    <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
                         <Button
                             onClick={() => setModalOpen(true)}
                             startIcon={<PlusIcon size="md" />}

@@ -21,14 +21,14 @@ interface SidebarProps {
 
 export function Sidebar({ selectedType = null, onSelectType, counts }: SidebarProps) {
     return (
-        <aside className="h-screen bg-white w-64 border-r border-gray-200 fixed left-0 top-0 flex flex-col justify-between z-20">
+        <aside className="z-20 flex h-auto w-full flex-col justify-between border-b border-gray-200 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:h-screen lg:w-64 lg:border-b-0 lg:border-r">
             <div>
-                <div className="flex items-center gap-3 px-6 py-5 text-xl font-bold text-gray-800 border-b border-gray-100">
+                <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-3 text-lg font-bold text-gray-800 sm:px-6 sm:text-xl md:py-5">
                     <LogoIcon />
-                    <span>Brainly</span>
+                    <span>BrainBox</span>
                 </div>
 
-                <div className="p-4">
+                <div className="flex gap-1 overflow-x-auto p-2 lg:flex-col lg:gap-0 lg:overflow-visible lg:p-4">
                     <SidebarComponent
                         text="All Notes"
                         count={counts?.all}

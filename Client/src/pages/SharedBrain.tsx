@@ -50,21 +50,21 @@ export function SharedBrain() {
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
             {/* Top Navigation */}
-            <header className="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center">
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-8 sm:py-4">
                 <div className="flex items-center gap-3">
                     <LogoIcon />
-                    <span className="text-xl font-bold text-gray-800">Brainly</span>
+                    <span className="text-xl font-bold text-gray-800">BrainBox</span>
                 </div>
                 <Link
                     to="/signup"
-                    className="text-sm font-semibold bg-purple-700 text-white px-4 py-2 rounded-lg hover:bg-purple-900 transition-colors"
+                    className="rounded-lg bg-purple-700 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-purple-900 sm:px-4 sm:text-sm"
                 >
                     Create Your Own Brain
                 </Link>
             </header>
 
             {/* Main Content */}
-            <main className="flex-1 max-w-6xl w-full mx-auto p-8">
+            <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-8">
                 {loading ? (
                     <div className="flex justify-center items-center py-24 text-gray-400">
                         Loading shared brain...
@@ -84,7 +84,7 @@ export function SharedBrain() {
                 ) : (
                     <div>
                         <div className="mb-8">
-                            <h1 className="text-3xl font-extrabold text-gray-900 mb-1">
+                            <h1 className="mb-1 text-2xl font-extrabold text-gray-900 sm:text-3xl">
                                 {username}'s Second Brain
                             </h1>
                             <p className="text-gray-500 text-sm">
@@ -97,7 +97,7 @@ export function SharedBrain() {
                                 This user hasn't added any public items yet.
                             </div>
                         ) : (
-                            <div className="flex gap-6 flex-wrap items-start">
+                            <div className="flex flex-wrap items-start gap-4 sm:gap-6">
                                 {content.map((item) => (
                                     <Card
                                         key={item._id}

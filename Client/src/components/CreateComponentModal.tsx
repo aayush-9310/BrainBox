@@ -86,7 +86,7 @@ export function CreateContentModal({ open, onClose, onSuccess }: CreateContentMo
 
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="relative bg-white rounded-2xl shadow-2xl p-6 w-full max-w-lg z-10"
+                className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
             >
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="text-xl font-bold text-gray-800">Add Content</h2>
@@ -119,13 +119,13 @@ export function CreateContentModal({ open, onClose, onSuccess }: CreateContentMo
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 mb-1">TYPE</label>
                         {/* 5 type buttons in one single row */}
-                        <div className="flex gap-2 w-full pt-1">
+                        <div className="grid w-full grid-cols-2 gap-2 pt-1 sm:grid-cols-3">
                             {contentTypes.map((item) => (
                                 <button
                                     key={item.value}
                                     type="button"
                                     onClick={() => setType(item.value)}
-                                    className={`flex-1 py-2 px-1 text-xs font-medium rounded-lg text-center transition-all cursor-pointer ${
+                                    className={`rounded-lg px-2 py-2 text-center text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
                                         type === item.value
                                             ? "bg-purple-700 text-white shadow-xs font-semibold"
                                             : "bg-purple-100 text-purple-700 hover:bg-purple-200"
