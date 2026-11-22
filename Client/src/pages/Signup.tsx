@@ -7,6 +7,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { LogoIcon } from "../icons/logoIcon";
 
 export function Signup() {
+    const usernameRef = useRef<HTMLInputElement>(null);
     const emailRef = useRef<HTMLInputElement>(null);
     const passwordRef = useRef<HTMLInputElement>(null);
     const [loading, setLoading] = useState(false);
@@ -16,11 +17,17 @@ export function Signup() {
 
     async function signup(e?: React.FormEvent) {
         if (e) e.preventDefault();
+        const username = usernameRef.current?.value?.trim();
         const email = emailRef.current?.value?.trim();
         const password = passwordRef.current?.value;
 
-        if (!email || !password) {
-            setError("Please fill in both fields");
+        if (!username || !email || !password) {
+            setError("Please fill in all fields");
+            return;
+        }
+
+        if (username.length < 3 || username.length > 30) {
+            setError("Username must be between 3 and 30 characters");
             return;
         }
 
@@ -38,6 +45,7 @@ export function Signup() {
             setLoading(true);
             setError(null);
             await axios.post(BACKEND_URL + "/api/v1/signup", {
+                username,
                 email,
                 password
             });
@@ -81,6 +89,11 @@ export function Signup() {
                 )}
 
                 <form onSubmit={signup} className="space-y-4">
+                    <div>
+                        <label className="block text-xs font-semibold text-gray-600 mb-1">USERNAME</label>
+                        <Input ref={usernameRef} placeholder="Choose a username" autoComplete="off" type="text" />
+                    </div>
+
                     <div>
                         <label className="block text-xs font-semibold text-gray-600 mb-1">EMAIL</label>
                         <Input ref={emailRef} placeholder="Enter your Email Id" type="email" />
