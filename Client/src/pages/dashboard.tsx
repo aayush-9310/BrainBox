@@ -27,6 +27,7 @@ function Dashboard() {
 
     function handleLogout() {
         localStorage.removeItem("token");
+        localStorage.removeItem("email");
         localStorage.removeItem("username");
         navigate("/signin");
     }

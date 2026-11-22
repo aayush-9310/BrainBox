@@ -83,8 +83,9 @@ app.post("/api/v1/signin", async (req, res) => {
             id: existingUser._id
         }, jwt_sec);
 
-        res.json({
-            token: token
+        return res.json({
+            token,
+            email: existingUser.email
         });
     } else {
         res.status(403).json({
