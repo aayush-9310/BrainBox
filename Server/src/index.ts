@@ -17,31 +17,51 @@ app.use(cors());
 
 // Sign up
 app.post("/api/v1/signup", async (req, res) => {
-    const email = req.body.email;
-    const password = req.body.password;
+    const username = typeof req.body?.username === "string" ? req.body.username.trim() : "";
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!username || !email || !password) {
+        return res.status(400).json({ msg: "Username, email, and password are required" });
+    }
+
+    if (username.length < 3 || username.length > 30) {
+        return res.status(400).json({ msg: "Username must be between 3 and 30 characters" });
+    }
+
+    if (password.length < 6) {
+        return res.status(400).json({ msg: "Password must be at least 6 characters" });
+    }
 
     try {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         await userModel.create({
-            email: email,
+            username,
+            email,
             password: hashedPassword
         });
 
-        res.json({
+        return res.status(201).json({
             msg: "you are signed up"
         });
-    } catch (e) {
-        res.status(409).json({
-            msg: "User already exists"
-        });
+    } catch (error) {
+        if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+            return res.status(409).json({ msg: "An account with this email already exists" });
+        }
+        console.error("Signup failed:", error);
+        return res.status(500).json({ msg: "Could not create account" });
     }
 });
 
 // Sign in
 app.post("/api/v1/signin", async (req, res) => {
-    const email = req.body.email;
-    const password = req.body.password;
+    const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+
+    if (!email || !password) {
+        return res.status(400).json({ msg: "Email and password are required" });
+    }
 
     const existingUser = await userModel.findOne({ email });
 
@@ -182,7 +202,7 @@ app.get("/api/v1/brain/:shareLink", async (req, res) => {
     }
 
     res.json({
-        email: user.email,
+        username: user.username,
         content: content
     });
 });
