@@ -4,12 +4,14 @@ export function SidebarComponent({
     text,
     icon,
     active = false,
-    onClick
+    onClick,
+    count
 }: {
     text: string;
     icon?: ReactElement;
     active?: boolean;
     onClick?: () => void;
+    count?: number;
 }) {
     return (
         <div
@@ -26,6 +28,15 @@ export function SidebarComponent({
                 </div>
             )}
             <div>{text}</div>
+            {count !== undefined && (
+                <span
+                    className={`ml-auto min-w-6 rounded-full px-2 py-0.5 text-center text-xs ${
+                        active ? "bg-white text-purple-700" : "bg-gray-100 text-gray-500"
+                    }`}
+                >
+                    {count}
+                </span>
+            )}
         </div>
     );
 }

@@ -13,6 +13,7 @@ interface CardProps {
   link: string;
   type: string;
   onDelete?: (id: string) => void;
+  fullWidth?: boolean;
 }
 
 declare global {
@@ -25,7 +26,7 @@ declare global {
   }
 }
 
-export function Card({ id, title, link, type, onDelete }: CardProps) {
+export function Card({ id, title, link, type, onDelete, fullWidth = false }: CardProps) {
   const normalizedType = (type || "").toLowerCase();
 
   // YouTube embed converter
@@ -87,7 +88,7 @@ export function Card({ id, title, link, type, onDelete }: CardProps) {
   }[normalizedType] || { label: normalizedType || "Link", bg: "bg-purple-50 text-purple-700 border-purple-200", icon: <ShareIcon size="md" /> };
 
   return (
-    <div className="w-80 bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all p-4 flex flex-col justify-between">
+    <div className={`${fullWidth ? "w-full" : "w-80"} bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all p-4 flex flex-col justify-between`}>
       <div>
         {/* Header: Platform Badge + Actions */}
         <div className="flex justify-between items-center mb-2">

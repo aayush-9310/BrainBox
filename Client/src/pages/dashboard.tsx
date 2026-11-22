@@ -81,9 +81,28 @@ function Dashboard() {
         return matchesType && matchesSearch;
     });
 
+    const platformCounts: Record<string, number> = {};
+    for (const item of contents) {
+        const type = item.type?.toLowerCase();
+        if (type) {
+            platformCounts[type] = (platformCounts[type] ?? 0) + 1;
+        }
+    }
+
     return (
         <div>
-            <Sidebar selectedType={selectedType} onSelectType={setSelectedType} />
+            <Sidebar
+                selectedType={selectedType}
+                onSelectType={setSelectedType}
+                counts={{
+                    all: contents.length,
+                    youtube: platformCounts.youtube ?? 0,
+                    twitter: platformCounts.twitter ?? 0,
+                    facebook: platformCounts.facebook ?? 0,
+                    linkedin: platformCounts.linkedin ?? 0,
+                    instagram: platformCounts.instagram ?? 0,
+                }}
+            />
 
             <div className="p-6 ml-64 min-h-screen bg-gray-100">
                 <CreateContentModal
@@ -95,7 +114,7 @@ function Dashboard() {
                 />
 
                 {/* Top bar with Search Bar and Actions */}
-                <div className="flex justify-between items-center mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
+                <div className="sticky top-0 z-30 flex justify-between items-center mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-xs">
                     <input
                         type="text"
                         placeholder="Search notes..."
@@ -141,16 +160,18 @@ function Dashboard() {
                         </p>
                     </div>
                 ) : (
-                    <div className="flex gap-5 flex-wrap items-start">
+                    <div className="columns-1 sm:columns-2 lg:columns-3 2xl:columns-4 gap-4">
                         {filteredContents.map((item) => (
-                            <Card
-                                key={item._id}
-                                id={item._id}
-                                type={item.type}
-                                link={item.link}
-                                title={item.title}
-                                onDelete={deleteContent}
-                            />
+                            <div key={item._id} className="mb-4 break-inside-avoid">
+                                <Card
+                                    id={item._id}
+                                    type={item.type}
+                                    link={item.link}
+                                    title={item.title}
+                                    onDelete={deleteContent}
+                                    fullWidth
+                                />
+                            </div>
                         ))}
                     </div>
                 )}
