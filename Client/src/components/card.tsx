@@ -55,12 +55,6 @@ export function Card({ id, title, link, type, onDelete, fullWidth = false }: Car
     return `https://www.facebook.com/plugins/${endpoint}?href=${encodeURIComponent(url)}&show_text=false&width=280`;
   };
 
-  // LinkedIn embed converter
-  const getLinkedInId = (url: string) => {
-    const match = url.match(/activity[-:](\d+)/i) || url.match(/urn:li:activity:(\d+)/i);
-    return match ? match[1] : null;
-  };
-
   // Load Twitter widgets when card is Twitter type
   useEffect(() => {
     if (normalizedType === "twitter") {
@@ -76,8 +70,6 @@ export function Card({ id, title, link, type, onDelete, fullWidth = false }: Car
   }, [normalizedType, link]);
 
   const instagramId = getInstagramId(link);
-  const linkedInId = getLinkedInId(link);
-
   // Platform styling
   const badgeConfig = {
     youtube: { label: "YouTube", bg: "bg-red-50 text-red-600 border-red-200", icon: <YoutubeIcon /> },
@@ -194,23 +186,18 @@ export function Card({ id, title, link, type, onDelete, fullWidth = false }: Car
 
           {/* 5. LinkedIn Embed / Preview */}
           {normalizedType === "linkedin" && (
-            linkedInId ? (
-              <div className="w-full h-72 rounded-lg overflow-hidden border border-gray-100 bg-white">
-                <iframe
-                  className="w-full h-full border-0"
-                  src={`https://www.linkedin.com/embed/feed/update/urn:li:activity:${linkedInId}`}
-                  frameBorder="0"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <div className="p-3 bg-indigo-50/60 border border-indigo-200 rounded-lg">
-                <p className="text-xs font-semibold text-indigo-700 mb-1">LinkedIn Post</p>
-                <a href={link} target="_blank" rel="noopener noreferrer" className="text-xs text-indigo-600 hover:underline break-all">
-                  {link}
-                </a>
-              </div>
-            )
+            <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-indigo-600">LinkedIn Post</p>
+              <p className="mb-3 line-clamp-3 text-sm text-gray-700">{title}</p>
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex rounded-md bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Open on LinkedIn
+              </a>
+            </div>
           )}
 
           {/* 6. General Link Fallback */}
