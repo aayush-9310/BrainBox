@@ -118,7 +118,7 @@ app.get("/api/v1/content", userMiddleware, async (req, res) => {
     const userId = req.userId;
     const content = await contentModel.find({
         userId: userId
-    }).populate("userId", "email");
+    }).sort({ _id: -1 }).populate("userId", "email");
 
     res.json({
         content
@@ -190,7 +190,7 @@ app.get("/api/v1/brain/:shareLink", async (req, res) => {
 
     const content = await contentModel.find({
         userId: link.userId
-    });
+    }).sort({ _id: -1 });
 
     const user = await userModel.findOne({
         _id: link.userId
