@@ -4,6 +4,8 @@ import { configDotenv } from "dotenv";
 
 configDotenv();
 
+
+// It extends Express's Request type to allow a custom userId property.
 declare global {
     namespace Express {
         interface Request {
@@ -25,7 +27,6 @@ export const userMiddleware = (req: Request, res: Response, next: NextFunction):
         return;
     }
 
-    // Support both "Bearer <token>" and raw "<token>"
     const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : authHeader.trim();
 
     try {
