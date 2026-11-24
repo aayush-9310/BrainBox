@@ -31,7 +31,7 @@ export function SharedBrain() {
                 setLoading(true);
                 setError(null);
                 const response = await axios.get(`${BACKEND_URL}/api/v1/brain/${hash}`);
-                setUsername(response.data.username || "Shared");
+                setUsername(response.data.username);
                 setContent(response.data.content || []);
             } catch (err: unknown) {
                 if (axios.isAxiosError(err) && err.response?.data?.message) {

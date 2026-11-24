@@ -93,7 +93,14 @@ export function Card({ id, title, link, type, onDelete, fullWidth = false }: Car
 
           <div className="flex items-center gap-2">
             <a
-              href={link}
+              onClick={()=>{
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText(link);
+                  alert(`Shareable link copied to clipboard!\n\n${link}`);
+                } else {
+                  alert(`Your shareable link:\n${link}`);
+              }
+                }}
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-gray-700 transition-colors"
