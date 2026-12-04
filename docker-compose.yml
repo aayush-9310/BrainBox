@@ -1,0 +1,39 @@
+services:
+
+  mongo:
+    image : mongo:latest
+    container_name: brainbox-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - brainbox-mongo-data:/data/db/
+
+
+  server:
+    build:
+      context: ./Server
+      dockerfile: dockerfile
+    container_name: brainbox_server
+    env_file:
+      - ./Server/.env
+    environment:
+      PORT: "3000"
+      MONGO_URL: mongodb://mongo:27017/brainbox
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+
+  client:
+    build:
+      context: ./Client
+      dockerfile: dockerfile
+      args:
+        VITE_BACKEND_URL: http://localhost:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+
+volumes:
+  brainbox-mongo-data:
