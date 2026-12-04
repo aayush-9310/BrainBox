@@ -4,7 +4,7 @@ BrainBox is a personal knowledge management web application that helps you save,
 
 Useful resources often get scattered across different platforms. BrainBox gives you a central vault where you can keep saved posts, links, videos, and URLs, find them later, and share them with other people whenever you want. 
 
-🌐 **Live Application:** (https://second-brain-se4g.vercel.app/)
+🌐 **Live Application:** (https://brain-box-pi.vercel.app)
 
 ## Tech Stack
 
@@ -93,4 +93,4 @@ BrainBox is deployed using:
 - **Frontend:** [Vercel](https://vercel.com/)
 - **Backend:** [Render](https://render.com/)
 
- **Live Demo:** https://second-brain-se4g.vercel.app/
+ **Live Demo:** https://brain-box-pi.vercel.app
